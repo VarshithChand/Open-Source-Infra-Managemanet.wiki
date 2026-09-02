@@ -6,12 +6,12 @@ Real, working configuration lives in [`deploy/`](https://github.com/VarshithChan
 
 ```bash
 cd deploy
-cp .env.example .env    # set DOMAIN + every credential — see comments inline
-docker compose up -d traefik postgres forgejo sonarqube portainer minio \
-  node-exporter cadvisor prometheus loki promtail grafana backup
+./setup.sh <your-domain>   # or ./setup.sh localhost for a no-DNS local test
 ```
 
-Works as-is with `DOMAIN=localhost` on a local Docker install, or `DOMAIN=example.com` plus `docker-compose.tls.yml` layered on top for a VM deployment with automatic HTTPS.
+That's genuinely "clone it, run it": the script generates every credential (alphanumeric only, deliberately — see [[Real World Gotchas]] for why a literal `$` in a password is worth avoiding entirely), sets `vm.max_map_count`, and brings up Traefik, Postgres, Forgejo, SonarQube, Portainer, MinIO, the full observability stack, and the backup job — waiting for each to actually be healthy, not just started. Works as-is with `DOMAIN=localhost` for a local test, or a real domain plus DNS already pointed at the host for a VM deployment with automatic HTTPS.
+
+What it can't do — because it's inherent to five tools' own first-run flows, not a gap in the script — is the bootstrap order below. The script prints these same steps at the end, in order.
 
 ## Bootstrap order
 
@@ -29,6 +29,7 @@ Works as-is with `DOMAIN=localhost` on a local Docker install, or `DOMAIN=exampl
 ```
 deploy/
 ├── README.md                    quickstart, bootstrap steps, access URLs
+├── setup.sh                     one-command bootstrap
 ├── docker-compose.yml           base stack (HTTP, DOMAIN=localhost-ready)
 ├── docker-compose.tls.yml       overlay for a VM deployment (HTTPS via Let's Encrypt)
 ├── .env.example
